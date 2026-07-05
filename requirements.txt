@@ -1,0 +1,24 @@
+# core
+numpy
+pandas
+pyarrow
+tqdm
+pillow
+opencv-python-headless
+scikit-image
+scikit-learn
+scipy
+
+# preprocessing
+rembg
+
+# deep features
+torch
+torchvision
+git+https://github.com/openai/CLIP.git
+ultralytics
+
+# app
+fastapi
+uvicorn[standard]
+openTSNE

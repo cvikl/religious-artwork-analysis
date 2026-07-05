@@ -1,0 +1,120 @@
+{
+  "christianity": [
+    {
+      "label": "halo",
+      "prompt": "a golden halo around a figure"
+    },
+    {
+      "label": "cross",
+      "prompt": "a crucifix or cross"
+    },
+    {
+      "label": "virgin mary",
+      "prompt": "the virgin mary"
+    },
+    {
+      "label": "angels",
+      "prompt": "angels with wings"
+    },
+    {
+      "label": "nativity",
+      "prompt": "a nativity scene"
+    },
+    {
+      "label": "biblical figs",
+      "prompt": "biblical figures in robes"
+    }
+  ],
+  "islam": [
+    {
+      "label": "calligraphy",
+      "prompt": "arabic calligraphy"
+    },
+    {
+      "label": "arabesque",
+      "prompt": "geometric arabesque patterns"
+    },
+    {
+      "label": "mosque",
+      "prompt": "a mosque with a minaret"
+    },
+    {
+      "label": "quran ms",
+      "prompt": "an illuminated quran manuscript"
+    },
+    {
+      "label": "islamic tiles",
+      "prompt": "islamic tile patterns"
+    }
+  ],
+  "buddhism": [
+    {
+      "label": "buddha",
+      "prompt": "a buddha statue"
+    },
+    {
+      "label": "lotus",
+      "prompt": "a lotus flower"
+    },
+    {
+      "label": "thangka",
+      "prompt": "a thangka painting"
+    },
+    {
+      "label": "mandala",
+      "prompt": "a mandala"
+    },
+    {
+      "label": "dharma wheel",
+      "prompt": "a dharma wheel"
+    },
+    {
+      "label": "bodhisattva",
+      "prompt": "a bodhisattva figure"
+    }
+  ],
+  "hinduism": [
+    {
+      "label": "many-armed",
+      "prompt": "a deity with multiple arms"
+    },
+    {
+      "label": "ganesha",
+      "prompt": "ganesha the elephant god"
+    },
+    {
+      "label": "hindu temple",
+      "prompt": "a colorful hindu temple"
+    },
+    {
+      "label": "krishna",
+      "prompt": "krishna playing the flute"
+    },
+    {
+      "label": "shiva nataraja",
+      "prompt": "dancing shiva nataraja"
+    }
+  ],
+  "general": [
+    {
+      "label": "gold leaf",
+      "prompt": "gold leaf background"
+    },
+    {
+      "label": "prayer",
+      "prompt": "religious figures in prayer"
+    },
+    {
+      "label": "sacred geom.",
+      "prompt": "sacred geometry"
+    },
+    {
+      "label": "ritual objects",
+      "prompt": "incense and ritual objects"
+    },
+    {
+      "label": "manuscript",
+      "prompt": "a religious manuscript"
+    }
+  ]
+}
