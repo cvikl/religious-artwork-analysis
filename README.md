@@ -1,3 +1,13 @@
+---
+title: Religious Artwork Analysis
+emoji: 🕌
+colorFrom: yellow
+colorTo: purple
+sdk: docker
+app_port: 7860
+short_description: Interactive t-SNE explorer for religious artworks
+---
+
 # Religious Artwork Analysis
 
 Code for **"Analysis of Artworks Across Different Religions"** — a study of
