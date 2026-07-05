@@ -31,11 +31,11 @@ from sklearn.cluster import HDBSCAN
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-FEATURES_PARQUET  = "features/handcrafted_gold.parquet"   # Timotej's HC file (joins via metadata id)
-DINO_PARQUET      = "data/features_dino.parquet"
-CLIP_PARQUET      = "data/features_clip.parquet"
-POSE_PARQUET      = "data/features_pose.parquet"
-FACES_PARQUET     = "data/features_faces.parquet"
+FEATURES_PARQUET  = "data/features/handcrafted.parquet"
+DINO_PARQUET      = "data/features/dino.parquet"
+CLIP_PARQUET      = "data/features/clip.parquet"
+POSE_PARQUET      = "data/features/pose.parquet"
+FACES_PARQUET     = "data/features/faces.parquet"
 METADATA_CSV      = "data/artwork_metadata.csv"
 IMAGES_DIR        = "data/images"
 CACHE_PATH        = "data/.tsne_cache.npz"
@@ -207,9 +207,6 @@ def load_and_fit():
     if os.path.exists(FEATURES_PARQUET):
         print("Loading handcrafted features ...")
         hc_df = pd.read_parquet(FEATURES_PARQUET)
-        # HC parquet uses 'id' (metadata.csv row index) — resolve to filename via metadata
-        meta_ids = pd.read_csv(METADATA_CSV, dtype=str)[["id", "filename"]]
-        hc_df = hc_df.merge(meta_ids, on="id", how="left").drop(columns=["id"], errors="ignore")
         # Drop non-feature columns before merge
         hc_df = hc_df.drop(columns=["hc_fg_applied"], errors="ignore")
         base_df = base_df.merge(hc_df, on="filename", how="left")
