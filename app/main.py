@@ -132,6 +132,26 @@ def _recompute_clip_scores(image_vecs: np.ndarray, prompts: list[str],
     return scores
 
 
+def _fit_tsne(X50: np.ndarray) -> np.ndarray:
+    """Fit t-SNE on the PCA-reduced matrix.
+
+    Warm path (a layout already exists): initialize from the current coords,
+    skip early exaggeration and run a shorter schedule — several times faster
+    than a cold fit, and the map morphs smoothly instead of rearranging.
+    Cold path (first fit): canonical PCA init + full schedule, so the startup
+    layout (and the shipped .tsne_cache.npz) stays reproducible.
+    """
+    prev = state.get("coords")
+    if prev is not None and len(prev) == len(X50):
+        tsne = TSNE(n_components=2, perplexity=40, n_jobs=-1,
+                    initialization=np.ascontiguousarray(prev, dtype=np.float64),
+                    early_exaggeration_iter=0, n_iter=250, random_state=42)
+    else:
+        tsne = TSNE(n_components=2, perplexity=40, n_jobs=-1,
+                    initialization="pca", random_state=42)
+    return np.array(tsne.fit(X50), dtype=np.float32)
+
+
 def _run_tsne() -> None:
     """Rebuild concatenated feature matrix and fit a single openTSNE. Updates state['coords']."""
     t0 = time.time()
@@ -171,12 +191,7 @@ def _run_tsne() -> None:
     print(f"  t-SNE input: {X.shape} ({len(group_names)} groups: {group_names})")
 
     X50 = PCA(n_components=min(50, X.shape[1]), random_state=42).fit_transform(X)
-    coords = np.array(
-        TSNE(n_components=2, perplexity=40, n_jobs=-1,
-             initialization="pca", random_state=42).fit(X50),
-        dtype=np.float32,
-    )
-    state["coords"] = coords
+    state["coords"] = _fit_tsne(X50)
     print(f"  t-SNE done in {time.time() - t0:.1f}s")
 
 
@@ -356,11 +371,7 @@ def reproject(w: Weights):
     else:
         X = np.concatenate(blocks, axis=1)
         X50 = PCA(n_components=min(50, X.shape[1]), random_state=42).fit_transform(X)
-        coords = np.array(
-            TSNE(n_components=2, perplexity=40, n_jobs=-1,
-                 initialization="pca", random_state=42).fit(X50),
-            dtype=np.float32,
-        )
+        coords = _fit_tsne(X50)
         state["coords"] = coords  # keep in sync so clusters match
 
     print(f"  reproject done in {time.time() - t0:.1f}s")
