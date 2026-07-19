@@ -132,6 +132,25 @@ def _recompute_clip_scores(image_vecs: np.ndarray, prompts: list[str],
     return scores
 
 
+REDUCE_MIN_DIMS = 60  # groups wider than this get their own PCA once at startup
+
+
+def _prepare_reduced() -> None:
+    """Pre-reduce wide, static feature groups to 50 PCA dims, once at load.
+
+    Slider reprojections then concatenate ~300 instead of ~1,800 columns, so
+    their cost stops scaling with raw group width. Narrow groups are used
+    as-is, and clip_s is excluded because it is rebuilt on label edits.
+    The canonical default fit (_run_tsne) still uses the full-width groups.
+    """
+    red = {}
+    for name in [*HC_SUBGROUPS.keys(), "dino", "clip_v"]:
+        arr = state.get(name)
+        if arr is not None and arr.shape[1] > REDUCE_MIN_DIMS:
+            red[name] = PCA(n_components=50, random_state=42).fit_transform(arr).astype(np.float32)
+    state["_reduced"] = red
+
+
 def _fit_tsne(X50: np.ndarray) -> np.ndarray:
     """Fit t-SNE on the PCA-reduced matrix.
 
@@ -286,6 +305,8 @@ def load_and_fit():
     state["meta"]    = base_df[[c for c in keep if c in base_df.columns]].reset_index(drop=True)
     state["_raw_df"] = base_df.reset_index(drop=True)
 
+    _prepare_reduced()
+
     # Try cache (keyed on parquet hashes + clip_labels.json)
     cache_key = _cache_key()
     if os.path.exists(CACHE_PATH):
@@ -367,6 +388,7 @@ def reproject(w: Weights):
         return [{"x": float(x), "y": float(y)} for x, y in coords]
 
     blocks = []
+    reduced = state.get("_reduced", {})
     for name in [*HC_SUBGROUPS.keys(), "dino", "clip_v", "clip_s", "pose", "faces"]:
         arr = state.get(name)
         if arr is None:
@@ -374,7 +396,7 @@ def reproject(w: Weights):
         weight = weights.get(name, 1.0)
         if weight <= 0:
             continue
-        blocks.append(arr * weight)
+        blocks.append(reduced.get(name, arr) * weight)
 
     if not blocks:
         coords = state["coords"]
