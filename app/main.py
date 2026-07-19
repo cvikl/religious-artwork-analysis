@@ -192,6 +192,7 @@ def _run_tsne() -> None:
 
     X50 = PCA(n_components=min(50, X.shape[1]), random_state=42).fit_transform(X)
     state["coords"] = _fit_tsne(X50)
+    state["coords_default"] = state["coords"]  # canonical all-groups-at-1 layout
     print(f"  t-SNE done in {time.time() - t0:.1f}s")
 
 
@@ -292,6 +293,7 @@ def load_and_fit():
             z = np.load(CACHE_PATH)
             if str(z["__key__"]) == cache_key:
                 state["coords"] = z["coords"]
+                state["coords_default"] = state["coords"]
                 print(f"Loaded t-SNE from cache ({CACHE_PATH})")
                 print(f"Ready — {len(base_df)} images.")
                 return
@@ -355,6 +357,14 @@ class Weights(BaseModel):
 def reproject(w: Weights):
     weights = w.model_dump()
     t0 = time.time()
+
+    # All weights at 1 == the default layout the startup fit already computed
+    # (refreshed by every _run_tsne) — return it instantly instead of refitting.
+    if all(v == 1.0 for v in weights.values()) and state.get("coords_default") is not None:
+        coords = state["coords_default"]
+        state["coords"] = coords  # keep in sync so clusters match
+        print("  reproject: default weights — canonical layout, no refit")
+        return [{"x": float(x), "y": float(y)} for x, y in coords]
 
     blocks = []
     for name in [*HC_SUBGROUPS.keys(), "dino", "clip_v", "clip_s", "pose", "faces"]:
