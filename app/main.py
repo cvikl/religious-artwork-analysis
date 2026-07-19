@@ -151,6 +151,20 @@ def _prepare_reduced() -> None:
     state["_reduced"] = red
 
 
+def _warm_kernels() -> None:
+    """Run a throwaway t-SNE at startup so numba compiles openTSNE's kernels
+    while the container boots — otherwise the first user reprojection pays a
+    ~30s one-time JIT cost. Mirrors the production path (array init, no early
+    exaggeration) on tiny dummy data."""
+    t0 = time.time()
+    rng = np.random.default_rng(0)
+    TSNE(n_components=2, perplexity=30, n_jobs=-1,
+         initialization=rng.normal(size=(1000, 2)),
+         early_exaggeration_iter=0, n_iter=8, random_state=0).fit(
+        rng.normal(size=(1000, 50)))
+    print(f"  t-SNE kernels warmed in {time.time() - t0:.1f}s")
+
+
 def _fit_tsne(X50: np.ndarray) -> np.ndarray:
     """Fit t-SNE on the PCA-reduced matrix.
 
@@ -306,6 +320,7 @@ def load_and_fit():
     state["_raw_df"] = base_df.reset_index(drop=True)
 
     _prepare_reduced()
+    _warm_kernels()
 
     # Try cache (keyed on parquet hashes + clip_labels.json)
     cache_key = _cache_key()
